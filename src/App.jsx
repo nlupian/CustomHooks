@@ -16,10 +16,13 @@ function App() {
 
   const [modalIsOpen, setModalIsOpen] = useState(false);
 
-  const { isFetching,
-    error,
-    fetchedData: userPlaces,
-  } = useFetch(fetchUserPlaces, []);
+  const [userPlaces, setUserPlaces] = useState([]);
+
+  const { isFetching, error, fetchedData } = useFetch(fetchUserPlaces, []);
+
+  useEffect(() => {
+    setUserPlaces(fetchedData);
+  }, [fetchedData]);
 
   function handleStartRemovePlace(place) {
     setModalIsOpen(true);
