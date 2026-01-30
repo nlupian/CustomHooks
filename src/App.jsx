@@ -19,7 +19,7 @@ function App() {
 
   const [modalIsOpen, setModalIsOpen] = useState(false);
 
-  useFetcher();
+  useFetch();
 
   function handleStartRemovePlace(place) {
     setModalIsOpen(true);
@@ -57,13 +57,13 @@ function App() {
     async function handleRemovePlace() {
       setUserPlaces((prevPickedPlaces) =>
         prevPickedPlaces.filter(
-          (place) => place.id !== selectedPlace.current.id
-        )
+          (place) => place.id !== selectedPlace.current.id,
+        ),
       );
 
       try {
         await updateUserPlaces(
-          userPlaces.filter((place) => place.id !== selectedPlace.current.id)
+          userPlaces.filter((place) => place.id !== selectedPlace.current.id),
         );
       } catch (error) {
         setUserPlaces(userPlaces);
@@ -74,7 +74,7 @@ function App() {
 
       setModalIsOpen(false);
     },
-    [userPlaces]
+    [userPlaces],
   );
 
   function handleError() {
