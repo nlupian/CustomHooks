@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef, useState, useCallback } from 'react';
 
 import Places from './components/Places.jsx';
 import Modal from './components/Modal.jsx';
@@ -20,9 +20,9 @@ function App() {
 
   const { isFetching, error, fetchedData, setFetchedData } = useFetch(fetchUserPlaces, []);
 
-  useEffect(() => {
-    setUserPlaces(fetchedData);
-  }, [fetchedData]);
+  // useEffect(() => {
+  //   setUserPlaces(fetchedData);
+  // }, [fetchedData]);
 
   function handleStartRemovePlace(place) {
     setModalIsOpen(true);
