@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
 
 import Places from './components/Places.jsx';
 import Modal from './components/Modal.jsx';
@@ -18,7 +18,14 @@ function App() {
 
   const [userPlaces, setUserPlaces] = useState([]);
 
-  const { isFetching, error, fetchedData, setFetchedData } = useFetch(fetchUserPlaces, []);
+  const { isFetching, error, fetchedData, setFetchedData } = useFetch(
+    fetchUserPlaces,
+    [],
+  );
+
+  useEffect(() => {
+    setUserPlaces(fetchedData || []);
+  }, [fetchedData]);
 
   // useEffect(() => {
   //   setUserPlaces(fetchedData);
@@ -33,52 +40,45 @@ function App() {
     setModalIsOpen(false);
   }
 
-  async function handleSelectPlace(selectedPlace) {
-    // await updateUserPlaces([selectedPlace, ...userPlaces]);
-
+  function handleSelectPlace(selectedPlace) {
     setUserPlaces((prevPickedPlaces) => {
-      if (!prevPickedPlaces) {
-        prevPickedPlaces = [];
+      const prev = prevPickedPlaces || [];
+      if (prev.some((place) => place.id === selectedPlace.id)) {
+        return prev;
       }
-      if (prevPickedPlaces.some((place) => place.id === selectedPlace.id)) {
-        return prevPickedPlaces;
-      }
-      return [selectedPlace, ...prevPickedPlaces];
-    });
 
-    try {
-      await updateUserPlaces([selectedPlace, ...userPlaces]);
-    } catch (error) {
-      setUserPlaces(userPlaces);
-      setErrorUpdatingPlaces({
-        message: error.message || 'Failed to update places.',
+      const newPlaces = [selectedPlace, ...prev];
+
+      updateUserPlaces(newPlaces).catch((error) => {
+        setUserPlaces(prev);
+        setErrorUpdatingPlaces({
+          message: error.message || 'Failed to update places.',
+        });
       });
-    }
+
+      return newPlaces;
+    });
   }
 
-  const handleRemovePlace = useCallback(
-    async function handleRemovePlace() {
-      setUserPlaces((prevPickedPlaces) =>
-        prevPickedPlaces.filter(
-          (place) => place.id !== selectedPlace.current.id,
-        ),
+  const handleRemovePlace = useCallback(function handleRemovePlace() {
+    setUserPlaces((prevPickedPlaces) => {
+      const prev = prevPickedPlaces || [];
+      const newPlaces = prev.filter(
+        (place) => place.id !== selectedPlace.current.id,
       );
 
-      try {
-        await updateUserPlaces(
-          userPlaces.filter((place) => place.id !== selectedPlace.current.id),
-        );
-      } catch (error) {
-        setUserPlaces(userPlaces);
+      updateUserPlaces(newPlaces).catch((error) => {
+        setUserPlaces(prev);
         setErrorUpdatingPlaces({
           message: error.message || 'Failed to delete place.',
         });
-      }
+      });
 
-      setModalIsOpen(false);
-    },
-    [userPlaces],
-  );
+      return newPlaces;
+    });
+
+    setModalIsOpen(false);
+  }, []);
 
   function handleError() {
     setErrorUpdatingPlaces(null);
