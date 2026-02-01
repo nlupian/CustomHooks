@@ -18,7 +18,7 @@ function App() {
 
   const [userPlaces, setUserPlaces] = useState([]);
 
-  const { isFetching, error, fetchedData } = useFetch(fetchUserPlaces, []);
+  const { isFetching, error, fetchedData, setFetchedData } = useFetch(fetchUserPlaces, []);
 
   useEffect(() => {
     setUserPlaces(fetchedData);
