@@ -27,7 +27,7 @@ export default function AvailablePlaces({ onSelectPlace }) {
     error,
     fetchedData: availablePlaces,
     setFetchedData: setAvailablePlaces,
-  } = useFetch(fetchAvailablePlaces, []);
+  } = useFetch(fetchSortedPlaces, []);
 
   if (error) {
     return <Error title="An error occurred!" message={error.message} />;
